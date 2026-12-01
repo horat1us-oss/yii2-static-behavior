@@ -64,7 +64,7 @@ class BehaviorTest extends TestCase
 
         $this->assertInstanceOf(
             get_class($staticBehavior),
-            $behavior->behaviors['mock']
+            $behavior->behaviors['mock'],
         );
     }
 
@@ -141,7 +141,7 @@ class BehaviorTest extends TestCase
                 ['on', base\Module::EVENT_BEFORE_ACTION, [$behavior, 'beforeAction'],],
                 ['on', base\Module::EVENT_AFTER_ACTION, [$behavior, 'afterAction'],],
             ],
-            $calls
+            $calls,
         );
     }
 
@@ -182,7 +182,7 @@ class BehaviorTest extends TestCase
                 ['off', base\Module::EVENT_BEFORE_ACTION, [$behavior, 'beforeAction'],],
                 ['off', base\Module::EVENT_AFTER_ACTION, [$behavior, 'afterAction'],],
             ],
-            $calls
+            $calls,
         );
     }
 
@@ -197,7 +197,7 @@ class BehaviorTest extends TestCase
 
         $this->assertEquals(
             $events,
-            $behavior->events()
+            $behavior->events(),
         );
     }
 }

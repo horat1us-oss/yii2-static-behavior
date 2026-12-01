@@ -40,7 +40,7 @@ abstract class Item extends base\BaseObject implements ItemInterface
 
             throw new base\InvalidConfigException(
                 "Invalid handler configured for {$event} event.",
-                2
+                2,
             );
         }
     }
@@ -55,7 +55,7 @@ abstract class Item extends base\BaseObject implements ItemInterface
         if (!array_key_exists($event->name, $handlers)) {
             throw new \InvalidArgumentException(
                 static::class . " can not handle " . $event->name,
-                1
+                1,
             );
         }
 

@@ -49,7 +49,7 @@ class BootstrapTest extends TestCase
 
         $this->assertInstanceOf(
             get_class($behavior),
-            $bootstrap->behaviors['mock']
+            $bootstrap->behaviors['mock'],
         );
     }
 
@@ -125,7 +125,7 @@ class BootstrapTest extends TestCase
                 [base\Application::EVENT_BEFORE_REQUEST, [$bootstrap, 'attach'],],
                 [base\Application::EVENT_AFTER_REQUEST, [$bootstrap, 'detach'],],
             ],
-            $calls
+            $calls,
         );
     }
 }

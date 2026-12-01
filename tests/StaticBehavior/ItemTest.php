@@ -35,8 +35,7 @@ class ItemTest extends TestCase
             ->with()
             ->willReturn([
                 'string-handler' => '__invoke',
-                'closure-handler' => function (): void {
-                },
+                'closure-handler' => function (): void {},
                 'array-handler' => [$item, '__invoke',],
                 'invalidMethodNameHandler' => 'invalid_method_name',
             ]);
@@ -61,8 +60,7 @@ class ItemTest extends TestCase
             ->method('handlers')
             ->with()
             ->willReturn([
-                'event' => function () {
-                },
+                'event' => function () {},
             ]);
 
         $event = $this->mockEvent();
