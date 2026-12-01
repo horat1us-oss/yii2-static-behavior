@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Horat1us\Yii\Tests;
 
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Horat1us\Yii\StaticBehavior;
@@ -13,18 +15,25 @@ use yii\base;
  * Class StaticBehaviorTest
  * @package Horat1us\Yii\Tests
  */
+#[CoversMethod(StaticBehavior::class, 'init')]
+#[CoversMethod(StaticBehavior::class, 'items')]
+#[CoversMethod(StaticBehavior::class, 'handle')]
+#[CoversMethod(StaticBehavior::class, 'detach')]
+#[CoversMethod(StaticBehavior::class, 'attach')]
+#[CoversMethod(StaticBehavior::class, 'on')]
+#[CoversMethod(StaticBehavior::class, 'off')]
 class StaticBehaviorTest extends TestCase
 {
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior::init()
-     */
+    use MockMethodsTrait;
+
+    #[AllowMockObjectsWithoutExpectations]
     public function testInvalidTarget(): void
     {
         /** @var MockObject|StaticBehavior $behavior */
         /** @noinspection PhpUnhandledExceptionInspection */
         $behavior = $this->getMockBuilder(StaticBehavior::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['init'])
+            ->onlyMethods(static::methodsExcept(StaticBehavior::class, ['init',]))
             ->getMock();
 
         $behavior->target = null;
@@ -37,16 +46,14 @@ class StaticBehaviorTest extends TestCase
         $behavior->init();
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior::init()
-     */
+    #[AllowMockObjectsWithoutExpectations]
     public function testInvalidItemReference(): void
     {
         /** @var MockObject|StaticBehavior $behavior */
         /** @noinspection PhpUnhandledExceptionInspection */
         $behavior = $this->getMockBuilder(StaticBehavior::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['init'])
+            ->onlyMethods(static::methodsExcept(StaticBehavior::class, ['init',]))
             ->getMock();
 
         $behavior->target = base\Component::class;
@@ -58,7 +65,7 @@ class StaticBehaviorTest extends TestCase
                 'class' => base\Component::class,
             ],
             'string-reference' => base\Component::class,
-            'object-reference' => $this->getMockBuilder(StaticBehavior\ItemInterface::class)->getMock(),
+            'object-reference' => $this->createStub(StaticBehavior\ItemInterface::class),
             'invalid-class-name' => 'SomeInvalidClassName',
         ];
 
@@ -70,9 +77,6 @@ class StaticBehaviorTest extends TestCase
         $behavior->init();
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior::items()
-     */
     public function testItems(): void
     {
         $items = [\stdClass::class,];
@@ -87,16 +91,14 @@ class StaticBehaviorTest extends TestCase
         );
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior::handle()
-     */
+    #[AllowMockObjectsWithoutExpectations]
     public function testHandleUnsupportedEvent(): void
     {
         /** @var MockObject|StaticBehavior $behavior */
         /** @noinspection PhpUnhandledExceptionInspection */
         $behavior = $this->getMockBuilder(StaticBehavior::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['handle', 'init',])
+            ->onlyMethods(static::methodsExcept(StaticBehavior::class, ['handle', 'init',]))
             ->getMock();
 
         $behavior->target = base\Component::class;
@@ -114,9 +116,6 @@ class StaticBehaviorTest extends TestCase
         $behavior->handle($event);
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior::handle()
-     */
     public function testHandlingEventCallable(): void
     {
         $event = new base\Event([
@@ -127,30 +126,28 @@ class StaticBehaviorTest extends TestCase
         /** @noinspection PhpUnhandledExceptionInspection */
         $behavior = $this->getMockBuilder(StaticBehavior::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['handle',])
-            ->setMethods(['handleEvent', 'items',])
+            ->onlyMethods(['items',])
             ->getMock();
 
-        $behavior->expects($this->once())
-            ->method('handleEvent')
-            ->with($event)
-            ->willReturn(null);
+        $handledEvents = [];
+        $handleEvent = function (base\Event $event) use (&$handledEvents): void {
+            $handledEvents[] = $event;
+        };
 
         $behavior->target = base\Component::class;
         $behavior->expects($this->once())
             ->method('items')
             ->with()
             ->willReturn([
-                $event->name => \Closure::fromCallable([$behavior, 'handleEvent',]),
+                $event->name => $handleEvent,
             ]);
 
         /** @noinspection PhpUnhandledExceptionInspection everything should be ok */
         $behavior->handle($event);
+
+        $this->assertSame([$event,], $handledEvents);
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior::handle()
-     */
     public function testHandlingEventItem(): void
     {
         $event = new base\Event([
@@ -161,17 +158,15 @@ class StaticBehaviorTest extends TestCase
         /** @noinspection PhpUnhandledExceptionInspection */
         $behavior = $this->getMockBuilder(StaticBehavior::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['handle',])
-            ->setMethods(['items',])
+            ->onlyMethods(['items',])
             ->getMock();
 
         /** @var StaticBehavior\ItemInterface|MockObject $item */
         /** @noinspection PhpUnhandledExceptionInspection */
-        $item = $this->getMockBuilder(StaticBehavior\ItemInterface::class)->getMock();
+        $item = $this->createMock(StaticBehavior\ItemInterface::class);
         $item->expects($this->once())
             ->method('__invoke')
-            ->with($event)
-            ->willReturn(0);
+            ->with($event);
 
         $behavior->target = base\Component::class;
         $behavior->expects($this->once())
@@ -185,17 +180,13 @@ class StaticBehaviorTest extends TestCase
         $behavior->handle($event);
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior::detach()
-     */
     public function testDetach(): void
     {
         /** @var MockObject|StaticBehavior $behavior */
         /** @noinspection PhpUnhandledExceptionInspection */
         $behavior = $this->getMockBuilder(StaticBehavior::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['detach',])
-            ->setMethods(['items', 'off',])
+            ->onlyMethods(['items', 'off',])
             ->getMock();
 
         $behavior->expects($this->once())
@@ -207,29 +198,31 @@ class StaticBehaviorTest extends TestCase
                 'method' => $methodName = 'items',
             ]);
 
-        $behavior->expects($this->at(1))
+        $calls = [];
+        $behavior->expects($this->exactly(2))
             ->method('off')
-            ->with('closure', $closure)
-            ->willReturn(null);
-        $behavior->expects($this->at(2))
-            ->method('off')
-            ->with('method', [$behavior, 'handle',])
-            ->willReturn(null);
+            ->willReturnCallback(function (string $event, callable $handler) use (&$calls): void {
+                $calls[] = [$event, $handler,];
+            });
 
         $behavior->detach();
+
+        $this->assertSame(
+            [
+                ['closure', $closure,],
+                ['method', [$behavior, 'handle',],],
+            ],
+            $calls
+        );
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior::attach()
-     */
     public function testAttach(): void
     {
         /** @var MockObject|StaticBehavior $behavior */
         /** @noinspection PhpUnhandledExceptionInspection */
         $behavior = $this->getMockBuilder(StaticBehavior::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['detach',])
-            ->setMethods(['items', 'on',])
+            ->onlyMethods(['items', 'on',])
             ->getMock();
 
         $behavior->expects($this->once())
@@ -241,22 +234,24 @@ class StaticBehaviorTest extends TestCase
                 'method' => $methodName = 'items',
             ]);
 
-        $behavior->expects($this->at(1))
+        $calls = [];
+        $behavior->expects($this->exactly(2))
             ->method('on')
-            ->with('closure', $closure)
-            ->willReturn(null);
-        $behavior->expects($this->at(2))
-            ->method('on')
-            ->with('method', [$behavior, 'handle',])
-            ->willReturn(null);
+            ->willReturnCallback(function (string $event, callable $handler) use (&$calls): void {
+                $calls[] = [$event, $handler,];
+            });
 
         $behavior->attach();
+
+        $this->assertSame(
+            [
+                ['closure', $closure,],
+                ['method', [$behavior, 'handle',],],
+            ],
+            $calls
+        );
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior::on()
-     * @covers \Horat1us\Yii\StaticBehavior::off()
-     */
     public function testStoringStaticEvents(): void
     {
         $event = new base\Event([
@@ -267,19 +262,15 @@ class StaticBehaviorTest extends TestCase
         /** @noinspection PhpUnhandledExceptionInspection */
         $behavior = $this->getMockBuilder(StaticBehavior::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['detach', 'on', 'off',])
-            ->setMethods(['items',])
+            ->onlyMethods(['items',])
             ->getMock();
 
         /** @noinspection PhpUnhandledExceptionInspection */
         /** @var MockObject|StaticBehavior\ItemInterface $item */
-        $item = $this->getMockBuilder(StaticBehavior\ItemInterface::class)
-            ->setMethods(['__invoke'])
-            ->getMock();
+        $item = $this->createMock(StaticBehavior\ItemInterface::class);
         $item->expects($this->once())
             ->method('__invoke')
-            ->with($event)
-            ->willReturn(null);
+            ->with($event);
 
         $behavior->target = base\Component::class;
         $behavior->expects($this->exactly(3))

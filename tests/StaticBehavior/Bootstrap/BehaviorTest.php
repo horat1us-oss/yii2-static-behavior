@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Horat1us\Yii\Tests\StaticBehavior\Bootstrap;
 
+use Horat1us\Yii\Tests\MockMethodsTrait;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Horat1us\Yii\StaticBehavior;
@@ -13,11 +16,14 @@ use yii\base;
  * Class BehaviorTest
  * @package Horat1us\Yii\Tests\StaticBehavior\Bootstrap
  */
+#[CoversMethod(StaticBehavior\Bootstrap\Behavior::class, 'init')]
+#[CoversMethod(StaticBehavior\Bootstrap\Behavior::class, 'beforeAction')]
+#[CoversMethod(StaticBehavior\Bootstrap\Behavior::class, 'afterAction')]
+#[CoversMethod(StaticBehavior\Bootstrap\Behavior::class, 'events')]
 class BehaviorTest extends TestCase
 {
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Bootstrap\Behavior::init()
-     */
+    use MockMethodsTrait;
+
     public function testInvalidConfiguration(): void
     {
         $this->expectException(base\InvalidConfigException::class);
@@ -28,9 +34,6 @@ class BehaviorTest extends TestCase
         ]);
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Bootstrap\Behavior::init()
-     */
     public function testInvalidEventsConfiguration(): void
     {
         $this->expectExceptionMessage('Invalid handler for afterAction: only beforeAction and afterAction supported');
@@ -45,9 +48,7 @@ class BehaviorTest extends TestCase
         ]);
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Bootstrap\Behavior::init()
-     */
+    #[AllowMockObjectsWithoutExpectations]
     public function testInstantiating(): void
     {
         /** @noinspection PhpUnhandledExceptionInspection */
@@ -67,9 +68,6 @@ class BehaviorTest extends TestCase
         );
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Bootstrap\Behavior::beforeAction()
-     */
     public function testAttachingBeforeAction(): void
     {
         /** @noinspection PhpUnhandledExceptionInspection */
@@ -93,9 +91,6 @@ class BehaviorTest extends TestCase
         $behavior->beforeAction();
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Bootstrap\Behavior::afterAction()
-     */
     public function testDetachingAfterAction(): void
     {
         /** @noinspection PhpUnhandledExceptionInspection */
@@ -119,69 +114,78 @@ class BehaviorTest extends TestCase
         $behavior->afterAction();
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Bootstrap\Behavior::events()
-     */
+    #[AllowMockObjectsWithoutExpectations]
     public function testAttach(): void
     {
         /** @noinspection PhpUnhandledExceptionInspection */
         /** @var MockObject|StaticBehavior\Bootstrap\Behavior $behavior */
         $behavior = $this->getMockBuilder(StaticBehavior\Bootstrap\Behavior::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['attach', 'events',])
+            ->onlyMethods(static::methodsExcept(StaticBehavior\Bootstrap\Behavior::class, ['attach', 'events',]))
             ->getMock();
 
         /** @noinspection PhpUnhandledExceptionInspection */
         /** @var MockObject|base\Component $owner */
         $owner = $this->createMock(base\Component::class);
-        $owner->expects($this->at(0))
+        $calls = [];
+        $owner->expects($this->exactly(2))
             ->method('on')
-            ->with(base\Module::EVENT_BEFORE_ACTION, [$behavior, 'beforeAction']);
-        $owner->expects($this->at(1))
-            ->method('on')
-            ->with(base\Module::EVENT_AFTER_ACTION, [$behavior, 'afterAction']);
+            ->willReturnCallback(function (string $name, $handler) use (&$calls): void {
+                $calls[] = ['on', $name, $handler,];
+            });
 
         $behavior->attach($owner);
+
+        $this->assertSame(
+            [
+                ['on', base\Module::EVENT_BEFORE_ACTION, [$behavior, 'beforeAction'],],
+                ['on', base\Module::EVENT_AFTER_ACTION, [$behavior, 'afterAction'],],
+            ],
+            $calls
+        );
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Bootstrap\Behavior::events()
-     */
+    #[AllowMockObjectsWithoutExpectations]
     public function testDetach(): void
     {
         /** @noinspection PhpUnhandledExceptionInspection */
         /** @var MockObject|StaticBehavior\Bootstrap\Behavior $behavior */
         $behavior = $this->getMockBuilder(StaticBehavior\Bootstrap\Behavior::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['attach', 'events',])
-            ->setMethods(['off',])
+            ->onlyMethods([])
             ->getMock();
 
         /** @noinspection PhpUnhandledExceptionInspection */
         /** @var MockObject|base\Component $owner */
         $owner = $this->createMock(base\Component::class);
 
-        $owner->expects($this->at(0))
+        $calls = [];
+        $owner->expects($this->exactly(2))
             ->method('on')
-            ->with(base\Module::EVENT_BEFORE_ACTION, [$behavior, 'beforeAction']);
-        $owner->expects($this->at(1))
-            ->method('on')
-            ->with(base\Module::EVENT_AFTER_ACTION, [$behavior, 'afterAction']);
-
-        $owner->expects($this->at(2))
+            ->willReturnCallback(function (string $name, $handler) use (&$calls): void {
+                $calls[] = ['on', $name, $handler,];
+            });
+        $owner->expects($this->exactly(2))
             ->method('off')
-            ->with(base\Module::EVENT_BEFORE_ACTION, [$behavior, 'beforeAction']);
-        $owner->expects($this->at(3))
-            ->method('off')
-            ->with(base\Module::EVENT_AFTER_ACTION, [$behavior, 'afterAction']);
+            ->willReturnCallback(function (string $name, $handler) use (&$calls): bool {
+                $calls[] = ['off', $name, $handler,];
+                return true;
+            });
 
         $behavior->attach($owner);
         $behavior->detach();
+
+        $this->assertSame(
+            [
+                ['on', base\Module::EVENT_BEFORE_ACTION, [$behavior, 'beforeAction'],],
+                ['on', base\Module::EVENT_AFTER_ACTION, [$behavior, 'afterAction'],],
+                ['off', base\Module::EVENT_BEFORE_ACTION, [$behavior, 'beforeAction'],],
+                ['off', base\Module::EVENT_AFTER_ACTION, [$behavior, 'afterAction'],],
+            ],
+            $calls
+        );
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Bootstrap\Behavior::events()
-     */
     public function testConfigurableEvents(): void
     {
         $behavior = new StaticBehavior\Bootstrap\Behavior();
