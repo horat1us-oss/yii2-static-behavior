@@ -40,7 +40,7 @@ class Behavior extends base\Behavior
             if (!is_string($handler) || !method_exists($this, $handler)) {
                 throw new base\InvalidConfigException(
                     "Invalid handler for {$action}: only beforeAction and afterAction supported.",
-                    1
+                    1,
                 );
             }
         }

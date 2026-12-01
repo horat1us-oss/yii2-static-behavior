@@ -59,8 +59,7 @@ class StaticBehaviorTest extends TestCase
         $behavior->target = base\Component::class;
         /** @noinspection PhpUnhandledExceptionInspection */
         $behavior->items = [
-            'closure' => function (): void {
-            },
+            'closure' => function (): void {},
             'array-reference' => [
                 'class' => base\Component::class,
             ],
@@ -87,7 +86,7 @@ class StaticBehaviorTest extends TestCase
 
         $this->assertEquals(
             $items,
-            $behavior->items()
+            $behavior->items(),
         );
     }
 
@@ -108,7 +107,7 @@ class StaticBehaviorTest extends TestCase
         ]);
 
         $this->expectExceptionMessage(
-            get_class($behavior) . " can not handle yii\base\Component unsupported-event event."
+            get_class($behavior) . " can not handle yii\base\Component unsupported-event event.",
         );
         $this->expectException(\InvalidArgumentException::class);
 
@@ -193,8 +192,7 @@ class StaticBehaviorTest extends TestCase
             ->method('items')
             ->with()
             ->willReturn([
-                'closure' => $closure = function (): void {
-                },
+                'closure' => $closure = function (): void {},
                 'method' => $methodName = 'items',
             ]);
 
@@ -212,7 +210,7 @@ class StaticBehaviorTest extends TestCase
                 ['closure', $closure,],
                 ['method', [$behavior, 'handle',],],
             ],
-            $calls
+            $calls,
         );
     }
 
@@ -229,8 +227,7 @@ class StaticBehaviorTest extends TestCase
             ->method('items')
             ->with()
             ->willReturn([
-                'closure' => $closure = function (): void {
-                },
+                'closure' => $closure = function (): void {},
                 'method' => $methodName = 'items',
             ]);
 
@@ -248,14 +245,14 @@ class StaticBehaviorTest extends TestCase
                 ['closure', $closure,],
                 ['method', [$behavior, 'handle',],],
             ],
-            $calls
+            $calls,
         );
     }
 
     public function testStoringStaticEvents(): void
     {
         $event = new base\Event([
-            'name' => 'some-event'
+            'name' => 'some-event',
         ]);
 
         /** @var MockObject|StaticBehavior $behavior */

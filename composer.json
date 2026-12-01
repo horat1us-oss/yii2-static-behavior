@@ -7,9 +7,9 @@
     "yiisoft/yii2": "^2.0.53"
   },
   "require-dev": {
+    "friendsofphp/php-cs-fixer": "^3.95",
     "horat1us/yii2-asset-free": "^1.0.1",
-    "phpunit/phpunit": "^13.4",
-    "squizlabs/php_codesniffer": "^4.0"
+    "phpunit/phpunit": "^13.4"
   },
   "license": "MIT",
   "authors": [
@@ -40,8 +40,8 @@
     }
   },
   "scripts": {
-    "lint": "./vendor/bin/phpcs --standard=PSR2 ./src ./tests",
-    "phpcbf": "./vendor/bin/phpcbf --standard=PSR2 ./src ./tests",
+    "lint": "./vendor/bin/php-cs-fixer check --diff",
+    "fix": "./vendor/bin/php-cs-fixer fix",
     "test": "./vendor/bin/phpunit",
     "cover": "./vendor/bin/phpunit --coverage-clover=coverage.xml"
   },

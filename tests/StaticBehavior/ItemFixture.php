@@ -13,11 +13,7 @@ use yii\base;
  */
 abstract class ItemFixture extends StaticBehavior\Item
 {
-    public function handleEvent(base\Event $event): void
-    {
-    }
+    public function handleEvent(base\Event $event): void {}
 
-    public function handleEventCallable(base\Event $event): void
-    {
-    }
+    public function handleEventCallable(base\Event $event): void {}
 }

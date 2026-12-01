@@ -28,7 +28,7 @@ class StaticBehavior extends base\BaseObject
         if (!is_string($this->target)) {
             throw new base\InvalidConfigException(
                 "Class name have to be specified as string, " . gettype($this->target) . " given.",
-                1
+                1,
             );
         }
         foreach ($this->items as $i => $reference) {
@@ -43,7 +43,7 @@ class StaticBehavior extends base\BaseObject
             }
             throw new base\InvalidConfigException(
                 "Invalid reference for item {$i}",
-                2
+                2,
             );
         }
     }
@@ -91,7 +91,7 @@ class StaticBehavior extends base\BaseObject
         $handlers = $this->items();
         if (!array_key_exists($event->name, $handlers)) {
             throw new \InvalidArgumentException(
-                static::class . " can not handle {$this->target} {$event->name} event."
+                static::class . " can not handle {$this->target} {$event->name} event.",
             );
         }
 

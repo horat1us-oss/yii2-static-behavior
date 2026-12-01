@@ -43,7 +43,7 @@ jobs:
         if: steps.composer-cache.outputs.cache-hit != 'true'
         run: composer install --prefer-dist --no-progress
 
-      - name: Run PHPCS linter
+      - name: Run PHP-CS-Fixer (PER-CS 3.0)
         run: composer run-script lint
 
       - name: Run PHPUnit tests
