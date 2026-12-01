@@ -1,5 +1,7 @@
 # Yii2 Static Behavior
-[![Build Status](https://travis-ci.org/Horat1us/yii2-static-behavior.svg?branch=master)](https://travis-ci.org/Horat1us/yii2-static-behavior)
+[![Latest Stable Version](https://poser.pugx.org/horat1us/yii2-static-behavior/v/stable)](https://packagist.org/packages/horat1us/yii2-static-behavior)
+[![Total Downloads](https://poser.pugx.org/horat1us/yii2-static-behavior/downloads)](https://packagist.org/packages/horat1us/yii2-static-behavior)
+[![Test & Lint](https://github.com/horat1us-oss/yii2-static-behavior/actions/workflows/php.yml/badge.svg?branch=master)](https://github.com/horat1us-oss/yii2-static-behavior/actions/workflows/php.yml)
 [![codecov](https://codecov.io/gh/Horat1us/yii2-static-behavior/branch/master/graph/badge.svg)](https://codecov.io/gh/Horat1us/yii2-static-behavior)
 
 This package implements static behavior to allow you append behavior-like

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Horat1us\Yii\Tests\StaticBehavior;
 
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Horat1us\Yii\StaticBehavior;
@@ -14,11 +16,12 @@ use yii\base;
  * Class BootstrapTest
  * @package Horat1us\Yii\Tests\StaticBehavior
  */
+#[CoversMethod(StaticBehavior\Bootstrap::class, 'init')]
+#[CoversMethod(StaticBehavior\Bootstrap::class, 'attach')]
+#[CoversMethod(StaticBehavior\Bootstrap::class, 'detach')]
+#[CoversMethod(StaticBehavior\Bootstrap::class, 'bootstrap')]
 class BootstrapTest extends TestCase
 {
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Bootstrap::init()
-     */
     public function testInvalidConfiguration(): void
     {
         $this->expectException(base\InvalidConfigException::class);
@@ -29,9 +32,7 @@ class BootstrapTest extends TestCase
         ]);
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Bootstrap::init()
-     */
+    #[AllowMockObjectsWithoutExpectations]
     public function testInstantiating(): void
     {
         /** @noinspection PhpUnhandledExceptionInspection */
@@ -52,9 +53,6 @@ class BootstrapTest extends TestCase
         );
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Bootstrap::attach()
-     */
     public function testAttaching(): void
     {
         /** @noinspection PhpUnhandledExceptionInspection */
@@ -78,9 +76,6 @@ class BootstrapTest extends TestCase
         $bootstrap->attach();
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Bootstrap::detach()
-     */
     public function testDetaching(): void
     {
         /** @noinspection PhpUnhandledExceptionInspection */
@@ -104,13 +99,10 @@ class BootstrapTest extends TestCase
         $bootstrap->detach();
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Bootstrap::bootstrap()
-     */
     public function testBootstrap(): void
     {
         /** @noinspection PhpUnhandledExceptionInspection */
-        $behavior = $this->createMock(StaticBehavior::class);
+        $behavior = $this->createStub(StaticBehavior::class);
         $bootstrap = new StaticBehavior\Bootstrap([
             'behaviors' => [$behavior,],
         ]);
@@ -119,13 +111,21 @@ class BootstrapTest extends TestCase
         /** @noinspection PhpUnhandledExceptionInspection */
         $application = $this->createMock(console\Application::class);
 
-        $application->expects($this->at(0))
+        $calls = [];
+        $application->expects($this->exactly(2))
             ->method('on')
-            ->with(base\Application::EVENT_BEFORE_REQUEST, [$bootstrap, 'attach']);
-        $application->expects($this->at(1))
-            ->method('on')
-            ->with(base\Application::EVENT_AFTER_REQUEST, [$bootstrap, 'detach']);
+            ->willReturnCallback(function (string $name, $handler) use (&$calls): void {
+                $calls[] = [$name, $handler,];
+            });
 
         $bootstrap->bootstrap($application);
+
+        $this->assertSame(
+            [
+                [base\Application::EVENT_BEFORE_REQUEST, [$bootstrap, 'attach'],],
+                [base\Application::EVENT_AFTER_REQUEST, [$bootstrap, 'detach'],],
+            ],
+            $calls
+        );
     }
 }

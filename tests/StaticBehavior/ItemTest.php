@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Horat1us\Yii\Tests\StaticBehavior;
 
+use Horat1us\Yii\Tests\MockMethodsTrait;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Horat1us\Yii\StaticBehavior;
@@ -13,19 +15,20 @@ use yii\base;
  * Class ItemTest
  * @package Horat1us\Yii\Tests\StaticBehavior
  */
+#[CoversMethod(StaticBehavior\Item::class, 'init')]
+#[CoversMethod(StaticBehavior\Item::class, '__invoke')]
 class ItemTest extends TestCase
 {
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Item::init()
-     */
+    use MockMethodsTrait;
+
     public function testInvalidHandlers(): void
     {
         /** @var MockObject|StaticBehavior\Item $item */
         /** @noinspection PhpUnhandledExceptionInspection */
         $item = $this->getMockBuilder(StaticBehavior\Item::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['init'])
-            ->getMockForAbstractClass();
+            ->onlyMethods(static::methodsExcept(StaticBehavior\Item::class, ['init',]))
+            ->getMock();
 
         $item->expects($this->once())
             ->method('handlers')
@@ -45,17 +48,14 @@ class ItemTest extends TestCase
         $item->init();
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Item::__invoke()
-     */
     public function testInvokeInvalidEvent(): void
     {
         /** @var MockObject|StaticBehavior\Item $item */
         /** @noinspection PhpUnhandledExceptionInspection */
         $item = $this->getMockBuilder(StaticBehavior\Item::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['__invoke'])
-            ->getMockForAbstractClass();
+            ->onlyMethods(static::methodsExcept(StaticBehavior\Item::class, ['__invoke',]))
+            ->getMock();
 
         $item->expects($this->once())
             ->method('handlers')
@@ -74,20 +74,16 @@ class ItemTest extends TestCase
         $item($event);
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Item::__invoke()
-     */
     public function testInvokeStringMethod(): void
     {
         $event = $this->mockEvent();
 
         /** @var MockObject|StaticBehavior\Item $item */
         /** @noinspection PhpUnhandledExceptionInspection */
-        $item = $this->getMockBuilder(StaticBehavior\Item::class)
+        $item = $this->getMockBuilder(ItemFixture::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['__invoke'])
-            ->setMethods(['handleEvent'])
-            ->getMockForAbstractClass();
+            ->onlyMethods(['handlers', 'handleEvent',])
+            ->getMock();
 
         $item->expects($this->once())
             ->method('handlers')
@@ -103,20 +99,16 @@ class ItemTest extends TestCase
         $item($event);
     }
 
-    /**
-     * @covers \Horat1us\Yii\StaticBehavior\Item::__invoke()
-     */
     public function testInvokeCallable(): void
     {
         $event = $this->mockEvent();
 
         /** @var MockObject|StaticBehavior\Item $item */
         /** @noinspection PhpUnhandledExceptionInspection */
-        $item = $this->getMockBuilder(StaticBehavior\Item::class)
+        $item = $this->getMockBuilder(ItemFixture::class)
             ->disableOriginalConstructor()
-            ->setMethodsExcept(['__invoke'])
-            ->setMethods(['handleEventCallable'])
-            ->getMockForAbstractClass();
+            ->onlyMethods(['handlers', 'handleEventCallable',])
+            ->getMock();
 
         $item->expects($this->once())
             ->method('handlers')
